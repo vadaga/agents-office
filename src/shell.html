@@ -783,6 +783,48 @@
   .tp-act button.run { background: var(--ink); color: var(--cream); border-color: var(--ink); }
   .tp-act button.run:hover { background: #000; }
   .tp-late { color: #B4830B; font-weight: 600; }
+
+  /* first-run workspace setup */
+  #setupGate { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 24px; overflow-y: auto;
+    background: radial-gradient(120% 100% at 50% 20%, #FDFEF9 0%, #ECEDE4 100%); }
+  #setupGate.on { display: grid; }
+  .setup-shell { width: min(860px, 96vw); min-height: 620px; max-height: calc(100vh - 48px); background: #fff; border: 1px solid rgba(21,20,20,.14);
+    border-radius: 8px; box-shadow: 0 28px 90px rgba(21,20,20,.16); display: grid; grid-template-columns: 220px 1fr; overflow: hidden; }
+  .setup-side { background: #171817; color: #FDFEF9; padding: 28px 24px; display: flex; flex-direction: column; }
+  .setup-kicker { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; opacity: .64; }
+  .setup-side h1 { font-family: var(--serif); font-size: 38px; line-height: 1.02; margin-top: 18px; font-weight: 400; }
+  .setup-side p { font-size: 12px; line-height: 1.55; margin-top: 12px; color: rgba(253,254,249,.72); }
+  .setup-progress { margin-top: auto; display: grid; gap: 10px; }
+  .setup-progress span { display: flex; gap: 8px; align-items: center; font-size: 9px; letter-spacing: .12em; color: rgba(253,254,249,.48); }
+  .setup-progress i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid currentColor; }
+  .setup-progress span.on { color: #fff; }
+  .setup-progress span.on i { background: #fff; }
+  .setup-main { padding: 30px 34px 24px; display: flex; flex-direction: column; min-width: 0; overflow-y: auto; }
+  .setup-step { display: none; }
+  .setup-step.on { display: block; animation: setupIn .35s var(--ease); }
+  @keyframes setupIn { from { opacity: 0; transform: translateY(8px); } }
+  .setup-step h2 { font-family: var(--serif); font-size: 30px; font-weight: 400; }
+  .setup-step > p { color: var(--grey); font-size: 12px; margin: 6px 0 22px; }
+  .setup-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 16px; }
+  .setup-field { display: grid; gap: 6px; }
+  .setup-field.full { grid-column: 1 / -1; }
+  .setup-field label { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--grey); }
+  .setup-field input, .setup-field select, .setup-field textarea { width: 100%; border: 1px solid rgba(21,20,20,.18); border-radius: 6px; background: #FBFCF7;
+    color: var(--ink); font-family: var(--ui); font-size: 13px; padding: 10px 11px; outline: none; }
+  .setup-field textarea { min-height: 88px; resize: vertical; }
+  .setup-field input:focus, .setup-field select:focus, .setup-field textarea:focus { border-color: #171817; background: #fff; }
+  .setup-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .setup-option { position: relative; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 10px; border: 1px solid rgba(21,20,20,.14);
+    border-radius: 6px; font-size: 11px; cursor: pointer; }
+  .setup-option input { width: 15px; height: 15px; accent-color: #171817; }
+  .setup-actions { margin-top: auto; padding-top: 22px; display: flex; align-items: center; justify-content: space-between; }
+  .setup-actions button { border: 1px solid #171817; border-radius: 99px; padding: 9px 16px; background: transparent; color: #171817;
+    font-family: var(--ui); font-size: 10px; letter-spacing: .12em; font-weight: 700; cursor: pointer; }
+  .setup-actions button.primary { background: #171817; color: #fff; }
+  .setup-actions button:disabled { opacity: .35; cursor: default; }
+  .setup-error { min-height: 18px; margin-top: 8px; color: #A13A25; font-size: 11px; }
+  @media (max-width: 720px) { #setupGate { padding: 0; } .setup-shell { width: 100%; height: 100%; max-height: none; min-height: 0; grid-template-columns: 1fr; border-radius: 0; }
+    .setup-side { min-height: 116px; padding: 18px 20px; }.setup-side h1 { font-size: 28px; margin-top: 8px; }.setup-side p { display: none; }.setup-progress { display: flex; margin-top: 12px; }.setup-progress span { font-size: 0; }.setup-progress i { width: 9px; height: 9px; }.setup-main { padding: 22px 20px; }.setup-grid { grid-template-columns: 1fr; }.setup-options { grid-template-columns: 1fr; }.setup-field.full { grid-column: auto; } }
   .pill .rt { margin-left: 6px; font-size: 9px; letter-spacing: .06em; color: var(--grey); }
   .mrt { margin: 6px 18px 0; border: 1px dashed var(--hairline); border-radius: 10px; padding: 7px 10px; font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); }
   .mrt-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; cursor: pointer; }
@@ -1047,6 +1089,65 @@
 </style>
 </head>
 <body>
+<div id="setupGate" aria-modal="true" role="dialog" aria-label="Workspace setup">
+  <div class="setup-shell">
+    <aside class="setup-side">
+      <div class="setup-kicker">Workspace configuration</div>
+      <h1>Build for your real operation.</h1>
+      <p>Tell the office what to support before it starts working. These answers shape infrastructure, databases, integrations, departments, and approvals.</p>
+      <div class="setup-progress"><span class="on"><i></i>Organization</span><span><i></i>Infrastructure</span><span><i></i>Systems</span><span><i></i>Agents</span></div>
+    </aside>
+    <main class="setup-main">
+      <form id="setupForm">
+        <section class="setup-step on" data-step="0">
+          <h2>About the organization</h2><p>Start with the operating context.</p>
+          <div class="setup-grid">
+            <div class="setup-field"><label for="organization">Organization name *</label><input id="organization" name="organization" required></div>
+            <div class="setup-field"><label for="industry">Industry</label><input id="industry" name="industry" placeholder="Healthcare, SaaS, retail…"></div>
+            <div class="setup-field"><label for="stage">Company stage</label><select id="stage" name="stage"><option value="">Select stage</option><option>Pre-launch</option><option>Seed / early</option><option>Growth</option><option>Enterprise</option></select></div>
+            <div class="setup-field"><label for="users">Initial team size</label><input id="users" name="users" type="number" min="1" value="5"></div>
+            <div class="setup-field full"><label for="goals">Priority outcomes</label><textarea id="goals" name="goals" placeholder="What should the system automate or improve in the next 90 days?"></textarea></div>
+          </div>
+        </section>
+        <section class="setup-step" data-step="1">
+          <h2>Infrastructure</h2><p>Describe the runtime the product should be prepared for.</p>
+          <div class="setup-grid">
+            <div class="setup-field"><label for="cloud">Cloud provider</label><select id="cloud" name="cloud"><option value="">Select provider</option><option>AWS</option><option>Azure</option><option>Google Cloud</option><option>On-premises</option><option>Not decided</option></select></div>
+            <div class="setup-field"><label for="region">Primary region</label><input id="region" name="region" placeholder="US East, EU West…"></div>
+            <div class="setup-field"><label for="environment">Deployment model</label><select id="environment" name="environment"><option value="">Select model</option><option>Development</option><option>Staging</option><option>Production</option><option>Private / isolated</option></select></div>
+            <div class="setup-field"><label for="architecture">Application architecture</label><select id="architecture" name="architecture"><option value="">Select architecture</option><option>Monolith</option><option>Modular monolith</option><option>Microservices</option><option>Serverless</option><option>Not decided</option></select></div>
+          </div>
+        </section>
+        <section class="setup-step" data-step="2">
+          <h2>Data and systems</h2><p>Choose the data layer and integrations you need to connect.</p>
+          <div class="setup-grid">
+            <div class="setup-field"><label for="database">Primary database</label><select id="database" name="database"><option value="">Select database</option><option>PostgreSQL</option><option>MySQL</option><option>SQL Server</option><option>MongoDB</option><option>Supabase</option><option>Firebase</option><option>Not decided</option></select></div>
+            <div class="setup-field"><label for="databaseProvider">Managed service</label><select id="databaseProvider" name="databaseProvider"><option value="">Select service</option><option>AWS RDS</option><option>Azure Database</option><option>Google Cloud SQL</option><option>Supabase</option><option>Neon</option><option>PlanetScale</option><option>Self-hosted</option><option>Not decided</option></select></div>
+            <div class="setup-field full"><label>Integrations</label><div class="setup-options">
+              <label class="setup-option"><input type="checkbox" name="integrations" value="Email">Email</label><label class="setup-option"><input type="checkbox" name="integrations" value="CRM">CRM</label>
+              <label class="setup-option"><input type="checkbox" name="integrations" value="Accounting">Accounting</label><label class="setup-option"><input type="checkbox" name="integrations" value="Cloud storage">Cloud storage</label>
+              <label class="setup-option"><input type="checkbox" name="integrations" value="Slack / Teams">Slack / Teams</label><label class="setup-option"><input type="checkbox" name="integrations" value="Analytics">Analytics</label>
+            </div></div>
+          </div>
+        </section>
+        <section class="setup-step" data-step="3">
+          <h2>Agent workspace</h2><p>Choose the teams and operating controls for the first release.</p>
+          <div class="setup-grid">
+            <div class="setup-field full"><label>Departments</label><div class="setup-options">
+              <label class="setup-option"><input type="checkbox" name="departments" value="emails" checked>Emails</label><label class="setup-option"><input type="checkbox" name="departments" value="sales" checked>Sales</label>
+              <label class="setup-option"><input type="checkbox" name="departments" value="marketing" checked>Marketing</label><label class="setup-option"><input type="checkbox" name="departments" value="ops" checked>Operations</label>
+              <label class="setup-option"><input type="checkbox" name="departments" value="fin" checked>Finance</label><label class="setup-option"><input type="checkbox" name="departments" value="delivery" checked>Delivery</label>
+            </div></div>
+            <div class="setup-field"><label for="approval">Outbound action policy</label><select id="approval" name="approval"><option value="review">Require human approval</option><option value="controlled">Approve sensitive actions only</option><option value="auto">Allow approved routines</option></select></div>
+            <div class="setup-field"><label for="model">Default agent model</label><select id="model" name="model"><option value="sonnet">Sonnet — balanced</option><option value="opus">Opus — highest reasoning</option><option value="fable">Fable — fast</option></select></div>
+          </div>
+        </section>
+        <div class="setup-error" id="setupError"></div>
+        <div class="setup-actions"><button type="button" id="setupBack" disabled>Back</button><button type="button" class="primary" id="setupNext">Continue</button></div>
+      </form>
+    </main>
+  </div>
+</div>
 <canvas id="scene"></canvas>
 <div id="hud"></div>
 <div id="topbar">
@@ -1166,6 +1267,54 @@
   <button id="zOut" title="zoom out (−)">−</button>
   <button id="zHome" title="overview (0)">⌂</button>
 </div>
+<script>
+(async function () {
+  const gate = document.getElementById('setupGate');
+  const form = document.getElementById('setupForm');
+  const steps = Array.from(document.querySelectorAll('.setup-step'));
+  const progress = Array.from(document.querySelectorAll('.setup-progress span'));
+  const back = document.getElementById('setupBack');
+  const next = document.getElementById('setupNext');
+  const error = document.getElementById('setupError');
+  let step = 0;
+  function showStep(index) {
+    step = index;
+    steps.forEach((el, i) => el.classList.toggle('on', i === index));
+    progress.forEach((el, i) => el.classList.toggle('on', i === index));
+    back.disabled = index === 0;
+    next.textContent = index === steps.length - 1 ? 'Create workspace' : 'Continue';
+    error.textContent = '';
+  }
+  async function loadProfile() {
+    try {
+      const res = await fetch('/api/workspace-profile', { cache: 'no-store' });
+      const data = await res.json();
+      if (!data.profile) gate.classList.add('on');
+    } catch (_) { gate.classList.add('on'); }
+  }
+  back.addEventListener('click', () => showStep(Math.max(0, step - 1)));
+  next.addEventListener('click', async () => {
+    if (step < steps.length - 1) {
+      if (step === 0 && !form.organization.value.trim()) { error.textContent = 'Organization name is required.'; form.organization.focus(); return; }
+      showStep(step + 1); return;
+    }
+    const values = Object.fromEntries(new FormData(form).entries());
+    values.integrations = Array.from(form.querySelectorAll('[name="integrations"]:checked')).map(el => el.value);
+    values.departments = Array.from(form.querySelectorAll('[name="departments"]:checked')).map(el => el.value);
+    next.disabled = true; next.textContent = 'Creating…'; error.textContent = '';
+    try {
+      const res = await fetch('/api/workspace-profile', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(values) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not create workspace');
+      gate.classList.remove('on');
+      document.querySelectorAll('.brand .co').forEach(el => { el.textContent = data.profile.organization; });
+      document.title = data.profile.organization + ' — Agents Office';
+    } catch (e) { error.textContent = e.message; next.disabled = false; next.textContent = 'Create workspace'; }
+  });
+  showStep(0);
+  await loadProfile();
+})();
+</script>
 <!--APP-->
 </body>
 </html>

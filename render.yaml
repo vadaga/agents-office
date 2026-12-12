@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: agents-office
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AO_MODEL
+        value: sonnet
+      - key: DATA_DIR
+        value: /data
+      - key: AO_BRAIN
+        value: /data/brain
